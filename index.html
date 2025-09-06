@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Sudoku Super App — Grátis + Premium</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    /* ===== Modern Reset & Base ===== */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body { 
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      background-attachment: fixed;
+      color: #f8fafc; 
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; outline: none; }
+
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: rgba(30, 41, 59, 0.9);
+      --bg-card: rgba(51, 65, 85, 0.4);
+      --accent-primary: #06b6d4;
+      --accent-secondary: #8b5cf6;
+      --accent-success: #10b981;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.2);
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+
+    /* ===== Utilities ===== */
+    .container { max-width: 1400px; margin: 0 auto; padding: 1rem; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mt-6 { margin-top: 1.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-2xl { font-size: 1.5rem; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .opacity-70 { opacity: 0.7; }
+
+    /* ===== Enhanced Cards ===== */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ===== Modern Header ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(20px);
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.025em;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .status-pill:hover {
+      transform: scale(1.05);
+      border-color: var(--accent-primary);
+    }
+
+    /* ===== Enhanced Buttons ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border: none;
+      color: white;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 25px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px dashed var(--border);
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+    }
+
+    /* ===== Modern Tabs ===== */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.5rem;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      transition: all 0.2s ease;
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      cursor: pointer;
+    }
+
+    .tab:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ===== Enhanced Board ===== */
+    .board-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .board-container {
+        grid-template-columns: 1fr 400px;
+      }
+    }
+
+    .board {
+      width: 100%;
+      max-width: 600px;
+      aspect-ratio: 1;
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .grid-9 {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      height: 100%;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      height: 100%;
+    }
+
+    .cell {
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: clamp(16px, 4vw, 24px);
+      position: relative;
+      user-select: none;
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+    }
+
+    .cell:hover {
+      background: rgba(6, 182, 212, 0.1);
+      transform: scale(1.02);
+      z-index: 2;
+    }
+
+    .cell.prefilled {
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--accent-secondary);
+      font-weight: 800;
+    }
+
+    .cell.selected {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.3), rgba(139, 92, 246, 0.3));
+      box-shadow: inset 0 0 0 3px var(--accent-primary);
+      z-index: 3;
+    }
+
+    .cell.conflict {
+      background: rgba(239, 68, 68, 0.2);
+      animation: shake 0.3s ease-in-out;
+    }
+
+    .cell.same-value {
+      background: rgba(6, 182, 212, 0.15);
+    }
+    
+    .cell.highlight {
+      background: rgba(148, 163, 184, 0.1);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    /* Block separators */
+    .block-sep-9 div:nth-child(3n):not(:nth-child(9n)) { border-right: 3px solid var(--accent-primary); }
+    .block-sep-9 div:nth-child(n+19):nth-child(-n+27) { border-bottom: 3px solid var(--accent-primary); }
+    .block-sep-9 div:nth-child(n+46):nth-child(-n+54) { border-bottom: 3px solid var(--accent-primary); }
+    .block-sep-9 div:nth-child(9n-8):nth-child(-9n+9) { border-left: 3px solid transparent; }
+    .block-sep-9 div:nth-child(9n+1):nth-child(-9n+9) { border-top: 3px solid transparent; }
+
+    .block-sep-4 div:nth-child(2n):not(:nth-child(4n)) { border-right: 3px solid var(--accent-primary); }
+    .block-sep-4 div:nth-child(n+5):nth-child(-n+8) { border-bottom: 3px solid var(--accent-primary); }
+    .block-sep-4 div:nth-child(4n-3):nth-child(-4n+4) { border-left: 3px solid transparent; }
+    .block-sep-4 div:nth-child(4n+1):nth-child(-4n+4) { border-top: 3px solid transparent; }
+
+    /* ===== Enhanced Numpad ===== */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+    }
+    
+    .numpad-4x4 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .numpad button {
+      aspect-ratio: 1;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .numpad button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+    }
+
+    .numpad button:active {
+      transform: scale(0.95);
+    }
+
+    /* ===== Game Stats ===== */
+    .game-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.875rem;
+      backdrop-filter: blur(10px);
+    }
+
+    /* ===== Modals ===== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      width: min(90vw, 600px);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--bg-primary);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.3s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.9) translateY(-20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ===== Shop Items ===== */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .shop-item {
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      background: var(--glass-card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      transition: all 0.3s ease;
+    }
+
+    .shop-item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent-primary);
+    }
+
+    /* ===== Options Grid ===== */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    /* ===== Controls ===== */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.875rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .toggle-item:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-primary);
+    }
+
+    /* ===== Toast ===== */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(20px);
+      display: none;
+      z-index: 200;
+      font-weight: 600;
+      animation: toastIn 0.3s ease-out;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ===== Responsive Design ===== */
+    @media (max-width: 768px) {
+      .container { padding: 0.75rem; }
+      .board-container { gap: 1rem; }
+      .numpad { grid-template-columns: repeat(3, 1fr); }
+      .tabs { flex-direction: column; }
+      .tab { text-align: center; }
+      .controls { justify-content: center; }
+      .game-stats { justify-content: center; }
+    }
+
+    @media (max-width: 480px) {
+      .brand { font-size: 1.25rem; }
+      .status-pill { font-size: 0.75rem; padding: 0.375rem 0.75rem; }
+      .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container flex justify-between items-center p-4">
+      <div class="brand">🧩 Sudoku Super App</div>
+      <div class="flex items-center gap-3">
+        <div id="wallet" class="status-pill">
+          💰 <span id="coins" class="font-bold">0</span> moedas
+        </div>
+        <div id="statusPremium" class="status-pill">
+          <span id="premiumIcon">🔓</span> 
+          <span id="premiumLabel" class="font-bold">Grátis</span>
+        </div>
+        <button id="btnShop" class="btn btn-sm">Loja</button>
+        <button id="btnSettings" class="btn btn-sm">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card p-4 mt-4">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="classic">Clássico</button>
+        <button class="tab" data-tab="daily">Desafio do Dia</button>
+        <button class="tab" data-tab="themes">Temático</button>
+        <button class="tab" data-tab="mini">Mini-Games</button>
+        <button class="tab" data-tab="stats">Estatísticas</button>
+      </div>
+    </section>
+
+    <section class="mt-6">
+      <div class="board-container">
+        <div class="card p-6">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <div class="text-sm opacity-70 mb-1">Modo Atual</div>
+              <h2 id="modeTitle" class="text-2xl font-bold">Clássico — Fácil</h2>
+            </div>
+            <div class="game-stats">
+              <div class="stat-item" id="timer">⏱️ 00:00</div>
+              <div class="stat-item" id="mistakes">❌ 0/3</div>
+              <div class="stat-item" id="progress">✅ 0%</div>
+            </div>
+          </div>
+
+          <div class="board block-sep-9" id="board"></div>
+
+          <div class="controls">
+            <button class="btn btn-sm" id="btnHint">💡 Dica</button>
+            <button class="btn btn-sm" id="btnErase">🧽 Apagar</button>
+            <button class="btn btn-sm" id="btnUndo">↩️ Desfazer</button>
+            <button class="btn btn-sm" id="btnRedo">↪️ Refazer</button>
+            <button class="btn btn-sm" id="btnCheck">✅ Validar</button>
+            <button class="btn btn-primary" id="btnNew">🆕 Novo Jogo</button>
+          </div>
+
+          <div class="toggle-group">
+            <label class="toggle-item">
+              <input type="checkbox" id="toggleNotes" />
+              <span>Modo Notas</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="toggleConflicts" checked />
+              <span>Mostrar Conflitos</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="toggleThemeIcons" />
+              <span>Ícones Temáticos</span>
+            </label>
+          </div>
+        </div>
+
+        <aside class="card p-6">
+          <div class="numpad mb-6" id="numpad"></div>
+          
+          <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-4">Opções</h3>
+            <div id="options"></div>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold mb-4">Sistema de Recompensas</h3>
+            <div class="text-sm opacity-70 mb-4">
+              Complete partidas para ganhar moedas. Dificuldades maiores oferecem mais recompensas.
+            </div>
+            <div class="space-y-2" id="rewardsList">
+              <div class="flex justify-between items-center p-2 rounded bg-green-500/10">
+                <span>Fácil</span><span class="font-bold text-green-400">+20</span>
+              </div>
+              <div class="flex justify-between items-center p-2 rounded bg-yellow-500/10">
+                <span>Médio</span><span class="font-bold text-yellow-400">+35</span>
+              </div>
+              <div class="flex justify-between items-center p-2 rounded bg-orange-500/10">
+                <span>Difícil</span><span class="font-bold text-orange-400">+55</span>
+              </div>
+              <div class="flex justify-between items-center p-2 rounded bg-red-500/10">
+                <span>Expert</span><span class="font-bold text-red-400">+80</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="winModal">
+    <div class="modal-content p-6 text-center">
+      <div class="flex justify-end mb-4">
+        <button class="btn btn-sm" id="closeWinModal">✕</button>
+      </div>
+      <h2 class="text-3xl font-bold mb-2 text-green-400">🎉 Parabéns!</h2>
+      <p class="text-lg mb-4">Você completou o jogo!</p>
+      <div class="space-y-2 mb-6 text-sm">
+        <div class="flex justify-between items-center"><span>Tempo:</span><span id="winTime" class="font-bold"></span></div>
+        <div class="flex justify-between items-center"><span>Erros:</span><span id="winMistakes" class="font-bold"></span></div>
+        <div class="flex justify-between items-center"><span>Recompensa:</span><span id="winCoins" class="font-bold text-yellow-400"></span></div>
+      </div>
+      <button class="btn btn-primary w-full" id="btnPlayAgain">Jogar Novamente</button>
+    </div>
+  </div>
+
+  <div class="modal" id="shopModal">
+    <div class="modal-content p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">🛍️ Loja & Premium</h2>
+        <button class="btn btn-sm" id="closeShop">✕</button>
+      </div>
+      
+      <p class="text-sm opacity-70 mb-6">
+        A versão gratuita inclui anúncios e algumas limitações. 
+        O Premium remove anúncios, libera todos os temas e oferece vantagens exclusivas.
+      </p>
+
+      <div class="shop-grid">
+        <div class="shop-item">
+          <div class="text-sm opacity-70 mb-2">Upgrade Completo</div>
+          <div class="text-xl font-bold mb-4">Premium Vitalício 🔒</div>
+          <div class="text-sm opacity-70 mb-4">
+            • Sem anúncios para sempre<br>
+            • Todos os temas desbloqueados<br>
+            • Dicas ilimitadas<br>
+            • Eventos especiais<br>
+            • +1000 moedas de bônus
+          </div>
+          <button class="btn btn-primary w-full" id="buyPremium">
+            Ativar Premium (Demo)
+          </button>
+        </div>
+
+        <div class="shop-item">
+          <div class="font-semibold mb-2">Pacote de Moedas</div>
+          <div class="text-lg font-bold text-yellow-400 mb-4">+200 Moedas 💰</div>
+          <div class="text-sm opacity-70 mb-4">Para dicas e desbloqueios</div>
+          <button class="btn w-full" data-buy="coins-200">Comprar (Demo)</button>
+        </div>
+
+        <div class="shop-item">
+          <div class="font-semibold mb-2">Tema: Animais</div>
+          <div class="text-lg mb-4">🐾 Ícones Fofos</div>
+          <div class="text-sm opacity-70 mb-4">Substitui números por animais adoráveis</div>
+          <button class="btn w-full" data-buy="theme-animals">Desbloquear (-150)</button>
+        </div>
+
+        <div class="shop-item">
+          <div class="font-semibold mb-2">Tema: Esportes</div>
+          <div class="text-lg mb-4">⚽ Ícones Esportivos</div>
+          <div class="text-sm opacity-70 mb-4">Para os amantes do esporte</div>
+          <button class="btn w-full" data-buy="theme-sports">Desbloquear (-150)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-content p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">⚙️ Configurações</h2>
+        <button class="btn btn-sm" id="closeSettings">✕</button>
+      </div>
+
+      <div class="toggle-group mb-6">
+        <label class="toggle-item">
+          <input type="checkbox" id="optSounds" checked />
+          <span>Sons de Interface</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="optVibration" checked />
+          <span>Vibração (Mobile)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="optLeftHand" />
+          <span>Layout Canhoto</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="optCloud" />
+          <span>Backup na Nuvem</span>
+        </label>
+      </div>
+
+      <button class="btn btn-ghost w-full" id="btnReset">
+        🗑️ Limpar Dados e Estatísticas
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ===== Enhanced Utilities =====
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const nowSec = () => Math.floor(Date.now() / 1000);
+    const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const shuffle = arr => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+    const fmtTime = s => {
+      const m = Math.floor(s / 60).toString().padStart(2, '0');
+      const r = (s % 60).toString().padStart(2, '0');
+      return `${m}:${r}`;
+    };
+
+    const toast = (msg, type = 'info') => {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.className = `toast-${type}`;
+      t.style.display = 'block';
+      setTimeout(() => {
+        t.style.opacity = '0';
+        setTimeout(() => {
+          t.style.display = 'none';
+          t.style.opacity = '1';
+        }, 300);
+      }, 2500);
+    };
+
+    // ===== Enhanced Store System =====
+    const store = {
+      key: 'sudoku.superapp.modern.v2',
+      data: {
+        coins: 150,
+        premium: false,
+        noAds: false,
+        inventory: { themes: {} },
+        stats: { wins: 0, mistakes: 0, time: 0, streak: 0 },
+        settings: { sounds: true, vib: true, left: false, cloud: false },
+        lastDaily: null,
+        bestTimes: {},
+        achievements: []
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.key);
+          if (raw) {
+            this.data = { ...this.data, ...JSON.parse(raw) };
+          }
+        } catch (e) {
+          console.warn('Error loading data:', e);
+        }
+        this.syncUI();
+      },
+
+      save() {
+        localStorage.setItem(this.key, JSON.stringify(this.data));
+        this.syncUI();
+      },
+
+      addCoins(n) {
+        this.data.coins = Math.max(0, (this.data.coins || 0) + n);
+        this.save();
+        if (n > 0) toast(`+${n} moedas ganhas!`, 'success');
+      },
+
+      spendCoins(n) {
+        if (this.data.premium) return true;
+        if ((this.data.coins || 0) >= n) {
+          this.data.coins -= n;
+          this.save();
+          return true;
+        }
+        toast('Moedas insuficientes!', 'error');
+        return false;
+      },
+
+      setPremium() {
+        if (!this.data.premium) {
+          this.data.premium = true;
+          this.data.noAds = true;
+          this.addCoins(1000);
+          toast('Premium ativado! Bem-vindo ao clube VIP!', 'success');
+          this.save();
+        }
+      },
+
+      syncUI() {
+        $('#coins').textContent = this.data.coins || 0;
+        $('#premiumLabel').textContent = this.data.premium ? 'Premium' : 'Grátis';
+        $('#premiumIcon').textContent = this.data.premium ? '👑' : '🔓';
+      }
+    };
+
+    // ===== Enhanced Sudoku Engine =====
+    function createEmpty(n) {
+      return Array.from({ length: n }, () => Array(n).fill(0));
+    }
+
+    function isSafe(board, r, c, val) {
+      const n = board.length;
+      const box = Math.sqrt(n);
+      const br = Math.floor(r / box) * box;
+      const bc = Math.floor(c / box) * box;
+
+      // Check row and column
+      for (let i = 0; i < n; i++) {
+        if (board[r][i] === val || board[i][c] === val) return false;
+      }
+
+      // Check box
+      for (let i = 0; i < box; i++) {
+        for (let j = 0; j < box; j++) {
+          if (board[br + i][bc + j] === val) return false;
+        }
+      }
+      return true;
+    }
+
+    function findEmpty(board) {
+      const n = board.length;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (board[r][c] === 0) return [r, c];
+        }
+      }
+      return null;
+    }
+
+    function solve(board) {
+      const spot = findEmpty(board);
+      if (!spot) return true;
+      
+      const [r, c] = spot;
+      const n = board.length;
+      const nums = shuffle([...Array(n).keys()].map(i => i + 1));
+      
+      for (const v of nums) {
+        if (isSafe(board, r, c, v)) {
+          board[r][c] = v;
+          if (solve(board)) return true;
+          board[r][c] = 0;
+        }
+      }
+      return false;
+    }
+
+    function countSolutions(board, limit = 2) {
+      let count = 0;
+      function backtrack() {
+        if (count >= limit) return;
+        const spot = findEmpty(board);
+        if (!spot) {
+          count++;
+          return;
+        }
+        const [r, c] = spot;
+        const n = board.length;
+        for (let v = 1; v <= n; v++) {
+          if (isSafe(board, r, c, v)) {
+            board[r][c] = v;
+            backtrack();
+            board[r][c] = 0;
+            if (count >= limit) return;
+          }
+        }
+      }
+      backtrack();
+      return count;
+    }
+
+    function generate(n = 9, clues = 36) {
+      const board = createEmpty(n);
+      solve(board);
+      const solution = board.map(row => row.slice());
+      
+      let cells = n * n;
+      let toRemove = Math.max(0, cells - clues);
+      const attempts = cells * 3;
+      let tried = 0;
+      
+      while (toRemove > 0 && tried < attempts) {
+        const r = rand(0, n - 1);
+        const c = rand(0, n - 1);
+        if (board[r][c] !== 0) {
+          const backup = board[r][c];
+          board[r][c] = 0;
+          const copy = board.map(row => row.slice());
+          if (countSolutions(copy, 2) === 1) {
+            toRemove--;
+          } else {
+            board[r][c] = backup;
+          }
+          tried++;
+        }
+      }
+      return { puzzle: board, solution };
+    }
+
+    // ===== Enhanced Game Controller =====
+    const Game = {
+      boardEl: $('#board'),
+      numpadEl: $('#numpad'),
+      timerEl: $('#timer'),
+      mistakesEl: $('#mistakes'),
+      progressEl: $('#progress'),
+      
+      size: 9,
+      mode: 'classic',
+      difficulty: 'easy',
+      puzzle: [],
+      solution: [],
+      fixed: new Set(),
+      notesMode: false,
+      showConflicts: true,
+      themeIcons: false,
+      selected: null,
+      valueNotes: {},
+      startTs: 0,
+      time: 0,
+      timerHandle: null,
+      mistakes: 0,
+      history: [],
+      redoStack: [],
+
+      icons: {
+        default: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        animals: ['🐶', '🐱', '🐭', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯'],
+        sports: ['⚽', '🏀', '🏈', '⚾', '🎾', '🏐', '🏉', '🥎', '🏒']
+      },
+      currentIconSet: 'default',
+
+      getSymbols() {
+        if (!this.themeIcons) {
+          return this.size === 9 ? this.icons.default : ['1', '2', '3', '4'];
+        }
+        const set = store.data.premium ? 
+          this.currentIconSet : 
+          (store.data.inventory.themes?.[this.currentIconSet] ? this.currentIconSet : 'default');
+        
+        if (this.size === 4) return ['😀', '😎', '🤠', '🤓'];
+        return this.icons[set] || this.icons.default;
+      },
+
+      setDifficulty(diff) {
+        this.difficulty = diff;
+        $('#modeTitle').textContent = this.modeTitle();
+      },
+
+      modeTitle() {
+        const dm = { easy: 'Fácil', medium: 'Médio', hard: 'Difícil', expert: 'Expert' };
+        let specific = 'Clássico';
+        let sizeText = '';
+        if (this.size === 4) {
+          specific = '4x4';
+          sizeText = '— Mini';
+        }
+        if (this.mode === 'daily') specific = 'Desafio do Dia';
+        if (this.mode === 'themes') specific = 'Temático';
+        if (this.mode === 'multiplayer') specific = 'Multijogador';
+        if (this.mode === 'mini') specific = 'Mini-Games';
+        if (this.mode === 'stats') specific = 'Estatísticas';
+        
+        return `${specific} ${sizeText} — ${dm[this.difficulty] || ''}`.trim();
+      },
+
+      buildOptions() {
+        const box = $('#options');
+        box.innerHTML = '';
+
+        if (this.mode === 'classic' || this.mode === 'themes') {
+          const sizeOpts = [['9x9', 9], ['4x4', 4]];
+          const sizeWrap = document.createElement('div');
+          sizeWrap.className = 'flex gap-2 mb-4';
+          sizeOpts.forEach(([label, val]) => {
+            const b = document.createElement('button');
+            b.className = `btn btn-sm ${this.size === val ? 'btn-primary' : ''}`;
+            b.textContent = label;
+            b.onclick = () => {
+              this.size = val;
+              this.newGame();
+            };
+            sizeWrap.appendChild(b);
+          });
+          box.appendChild(sizeWrap);
+          
+          const diffs = [['Fácil', 'easy'], ['Médio', 'medium'], ['Difícil', 'hard'], ['Expert', 'expert']];
+          const diffWrap = document.createElement('div');
+          diffWrap.className = 'options-grid';
+          
+          diffs.forEach(([label, val]) => {
+            const b = document.createElement('button');
+            b.className = 'btn';
+            if (val === this.difficulty) b.classList.add('btn-primary');
+            b.textContent = label;
+            b.onclick = () => {
+              this.setDifficulty(val);
+              this.newGame();
+            };
+            diffWrap.appendChild(b);
+          });
+          box.appendChild(diffWrap);
+        }
+
+        if (this.mode === 'daily') {
+          const p = document.createElement('div');
+          p.className = 'card p-4';
+          p.innerHTML = `
+            <h4 class="font-semibold mb-2">Desafio Diário</h4>
+            <p class="text-sm opacity-70">Um novo puzzle exclusivo a cada dia. Complete para manter sua sequência!</p>
+            <div class="mt-3 text-lg">🔥 Sequência atual: <span class="font-bold text-orange-400">${store.data.stats.streak || 0}</span></div>
+          `;
+          box.appendChild(p);
+        }
+
+        if (this.mode === 'themes') {
+          const h = document.createElement('h4');
+          h.className = 'font-semibold mb-3';
+          h.textContent = 'Selecionar Tema';
+          box.appendChild(h);
+          
+          const g = document.createElement('div');
+          g.className = 'options-grid';
+          
+          [['Padrão', 'default'], ['Animais', 'animals'], ['Esportes', 'sports']].forEach(([label, key]) => {
+            const b = document.createElement('button');
+            b.className = 'btn';
+            const isUnlocked = key === 'default' || store.data.premium || store.data.inventory.themes?.[key];
+            
+            if (key === this.currentIconSet) b.classList.add('btn-primary');
+            b.textContent = label + (isUnlocked ? '' : ' 🔒');
+            b.onclick = () => {
+              if (isUnlocked) {
+                this.currentIconSet = key;
+                this.render();
+                this.buildOptions();
+              } else {
+                toast('Desbloqueie este tema na loja!', 'error');
+              }
+            };
+            g.appendChild(b);
+          });
+          box.appendChild(g);
+        }
+        
+        if (this.mode === 'mini') {
+            const p = document.createElement('div');
+            p.className = 'card p-4';
+            p.innerHTML = `
+                <h4 class="font-semibold mb-2">Mini-Games</h4>
+                <p class="text-sm opacity-70">Desafios rápidos e divertidos.</p>
+                <button class="btn btn-primary mt-3" onclick="Mini.start4x4()">Mini 4x4</button>
+            `;
+            box.appendChild(p);
+        }
+
+        if (this.mode === 'stats') {
+          const s = store.data.stats || {};
+          box.innerHTML = `
+            <div class="shop-grid">
+              <div class="shop-item text-center">
+                <div class="text-3xl font-bold text-green-400">${s.wins || 0}</div>
+                <div class="text-sm opacity-70">Vitórias</div>
+              </div>
+              <div class="shop-item text-center">
+                <div class="text-3xl font-bold text-red-400">${s.mistakes || 0}</div>
+                <div class="text-sm opacity-70">Erros Totais</div>
+              </div>
+              <div class="shop-item text-center">
+                <div class="text-3xl font-bold text-blue-400">${fmtTime(s.time || 0)}</div>
+                <div class="text-sm opacity-70">Tempo Total</div>
+              </div>
+              <div class="shop-item text-center">
+                <div class="text-3xl font-bold text-orange-400">${s.streak || 0}</div>
+                <div class="text-sm opacity-70">Sequência</div>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      difficultyClues(n) {
+        if (n === 4) {
+          return { easy: 10, medium: 8, hard: 6, expert: 5 }[this.difficulty] || 8;
+        }
+        return { easy: 40, medium: 34, hard: 28, expert: 24 }[this.difficulty] || 36;
+      },
+
+      newGame(opts = {}) {
+        const size = opts.size || this.size;
+        this.size = size;
+        this.notesMode = false;
+        this.valueNotes = {};
+        this.mistakes = 0;
+        this.history = [];
+        this.redoStack = [];
+        this.selected = null;
+        
+        clearInterval(this.timerHandle);
+        this.time = 0;
+        this.startTs = nowSec();
+        this.timerHandle = setInterval(() => {
+          this.time = nowSec() - this.startTs;
+          this.timerEl.textContent = '⏱️ ' + fmtTime(this.time);
+        }, 1000);
+        
+        $('#mistakes').textContent = '❌ 0/3';
+        
+        let gen;
+        if (this.mode === 'daily') {
+          const today = new Date();
+          const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+          for (let i = 0; i < (seed % 97) + 17; i++) {
+            Math.random();
+          }
+          gen = generate(9, this.difficultyClues(9));
+        } else {
+          gen = generate(this.size, this.difficultyClues(this.size));
+        }
+
+        this.puzzle = gen.puzzle;
+        this.solution = gen.solution;
+        this.fixed = new Set();
+        
+        for (let r = 0; r < this.size; r++) {
+          for (let c = 0; c < this.size; c++) {
+            if (this.puzzle[r][c] !== 0) {
+              this.fixed.add(`${r},${c}`);
+            }
+          }
+        }
+        
+        this.renderBoardHTML();
+        this.render();
+      },
+
+      renderBoardHTML() {
+        const n = this.size;
+        const board = this.boardEl;
+        board.innerHTML = '';
+        board.className = 'board ' + (n === 9 ? 'grid-9 block-sep-9' : 'grid-4 block-sep-4');
+        
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            cell.onclick = () => this.select(r, c);
+            board.appendChild(cell);
+          }
+        }
+      },
+
+      render() {
+        const n = this.size;
+        const symbols = this.getSymbols();
+        
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const key = `${r},${c}`;
+            const cell = this.boardEl.children[r * n + c];
+            const v = this.puzzle[r][c];
+
+            cell.className = 'cell';
+            cell.innerHTML = '';
+            
+            if (this.fixed.has(key)) {
+              cell.classList.add('prefilled');
+              cell.textContent = symbols[v - 1];
+            } else if (v !== 0) {
+              cell.textContent = symbols[v - 1];
+            } else if (this.valueNotes[key] && this.valueNotes[key].size > 0) {
+                cell.style.fontSize = '10px';
+                cell.style.lineHeight = '1';
+                cell.innerHTML = '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1px; width:100%; height:100%; padding:2px;"></div>';
+                const grid = cell.firstChild;
+                for (let i = 1; i <= n; i++) {
+                  const d = document.createElement('div');
+                  d.style.opacity = '0.7';
+                  d.style.fontSize = '8px';
+                  d.textContent = this.themeIcons ? (symbols[i - 1] || i) : i;
+                  if (this.valueNotes[key].has(i)) {
+                    grid.appendChild(d);
+                  } else {
+                    grid.appendChild(document.createElement('div'));
+                  }
+                }
+            }
+          }
+        }
+        
+        this.highlight();
+        this.renderNumpad();
+        $('#modeTitle').textContent = this.modeTitle();
+        this.updateProgress();
+      },
+
+      renderNumpad() {
+        const n = this.size;
+        const np = this.numpadEl;
+        np.innerHTML = '';
+        np.className = 'numpad mb-6 ' + (n === 4 ? 'numpad-4x4' : '');
+        const symbols = this.getSymbols();
+        
+        for (let i = 1; i <= n; i++) {
+          const b = document.createElement('button');
+          b.textContent = this.themeIcons ? (symbols[i - 1] || i) : i;
+          b.onclick = () => this.input(i);
+          np.appendChild(b);
+        }
+        
+        const clearBtn = document.createElement('button');
+        clearBtn.textContent = '⌫';
+        clearBtn.title = 'Limpar célula';
+        clearBtn.onclick = () => this.input(0);
+        np.appendChild(clearBtn);
+        
+        const noteBtn = document.createElement('button');
+        noteBtn.textContent = this.notesMode ? '📝' : '✏️';
+        noteBtn.title = this.notesMode ? 'Modo Notas ON' : 'Modo Notas OFF';
+        noteBtn.onclick = () => {
+          this.notesMode = !this.notesMode;
+          this.renderNumpad();
+          $('#toggleNotes').checked = this.notesMode;
+        };
+        np.appendChild(noteBtn);
+      },
+
+      select(r, c) {
+        this.selected = `${r},${c}`;
+        this.highlight();
+      },
+      
+      highlight() {
+        if (!this.selected) return;
+        
+        const [r, c] = this.selected.split(',').map(Number);
+        const val = this.puzzle[r][c];
+        const n = this.size;
+        const box = Math.sqrt(n);
+        const br = Math.floor(r / box) * box;
+        const bc = Math.floor(c / box) * box;
+
+        $$('.cell', this.boardEl).forEach(el => {
+          el.classList.remove('selected', 'highlight', 'same-value', 'conflict');
+        });
+        
+        for (let i = 0; i < n; i++) {
+          this.boardEl.children[r * n + i].classList.add('highlight');
+          this.boardEl.children[i * n + c].classList.add('highlight');
+        }
+        for (let i = 0; i < box; i++) {
+          for (let j = 0; j < box; j++) {
+            this.boardEl.children[(br + i) * n + (bc + j)].classList.add('highlight');
+          }
+        }
+        
+        const selectedCell = this.boardEl.children[r * n + c];
+        selectedCell.classList.add('selected');
+        
+        if (val !== 0) {
+          for (let i = 0; i < n * n; i++) {
+            const cellR = Math.floor(i / n);
+            const cellC = i % n;
+            if (this.puzzle[cellR][cellC] === val) {
+              this.boardEl.children[i].classList.add('same-value');
+            }
+          }
+        }
+      },
+
+      input(val) {
+        if (!this.selected) return;
+        const [r, c] = this.selected.split(',').map(Number);
+        const key = this.selected;
+        
+        if (this.fixed.has(key)) return;
+        
+        this.history.push({
+          r, c,
+          prev: this.puzzle[r][c],
+          prevNotes: new Set(this.valueNotes[key] || [])
+        });
+        this.redoStack = [];
+        
+        if (this.notesMode && val !== 0) {
+          this.valueNotes[key] = this.valueNotes[key] || new Set();
+          if (this.valueNotes[key].has(val)) {
+            this.valueNotes[key].delete(val);
+          } else {
+            this.valueNotes[key].add(val);
+          }
+          this.puzzle[r][c] = 0;
+        } else {
+          delete this.valueNotes[key];
+          this.puzzle[r][c] = val;
+        }
+        
+        this.render();
+        
+        if (val !== 0 && !this.notesMode) {
+          this.checkConflict();
+          this.updateProgress();
+          this.checkWin();
+        }
+      },
+
+      checkConflict() {
+        if (!this.showConflicts) return;
+        
+        const n = this.size;
+        
+        $$('.cell', this.boardEl).forEach(el => el.classList.remove('conflict'));
+        
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const val = this.puzzle[r][c];
+            if (val === 0) continue;
+            
+            const isConflict = !isSafe(this.puzzle, r, c, val);
+            if (isConflict) {
+              this.boardEl.children[r * n + c].classList.add('conflict');
+            }
+          }
+        }
+      },
+
+      updateProgress() {
+        const n = this.size;
+        let filled = 0;
+        
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (this.puzzle[r][c] !== 0) filled++;
+          }
+        }
+        
+        const pct = Math.round(100 * filled / (n * n));
+        this.progressEl.textContent = `✅ ${pct}%`;
+      },
+
+      checkWin() {
+        const n = this.size;
+        
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (this.puzzle[r][c] !== this.solution[r][c]) return false;
+          }
+        }
+        
+        clearInterval(this.timerHandle);
+        
+        const reward = this.size === 4 ? 10 : 
+          ({ easy: 20, medium: 35, hard: 55, expert: 80 }[this.difficulty] || 20);
+        
+        store.addCoins(reward);
+        store.data.stats.wins = (store.data.stats.wins || 0) + 1;
+        store.data.stats.time = (store.data.stats.time || 0) + this.time;
+        
+        if (this.mode === 'daily') {
+          const today = new Date().toISOString().slice(0, 10);
+          if (store.data.lastDaily !== today) {
+            store.data.lastDaily = today;
+            store.data.stats.streak = (store.data.stats.streak || 0) + 1;
+            toast(`Desafio diário completo! Sequência: ${store.data.stats.streak}`, 'success');
+          }
+        }
+        
+        store.save();
+        
+        setTimeout(() => {
+          this.showWinModal(reward);
+        }, 500);
+        
+        return true;
+      },
+      
+      showWinModal(reward) {
+        $('#winTime').textContent = fmtTime(this.time);
+        $('#winMistakes').textContent = this.mistakes;
+        $('#winCoins').textContent = `+${reward} moedas`;
+        $('#winModal').classList.add('show');
+      },
+
+      hint() {
+        const cost = store.data.premium ? 0 : 20;
+        if (!store.spendCoins(cost)) return;
+        
+        const n = this.size;
+        const empties = [];
+        
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (this.puzzle[r][c] === 0) {
+              empties.push([r, c]);
+            }
+          }
+        }
+        
+        if (!empties.length) {
+          toast('Nenhuma célula vazia para revelar!', 'info');
+          return;
+        }
+        
+        const [r, c] = empties[rand(0, empties.length - 1)];
+        const val = this.solution[r][c];
+        const key = `${r},${c}`;
+        
+        this.history.push({
+          r, c,
+          prev: this.puzzle[r][c],
+          prevNotes: new Set(this.valueNotes[key] || [])
+        });
+        
+        delete this.valueNotes[key];
+        this.puzzle[r][c] = val;
+        
+        this.render();
+        this.updateProgress();
+        this.checkWin();
+        
+        toast('Dica aplicada!', 'info');
+      },
+
+      undo() {
+        const s = this.history.pop();
+        if (!s) {
+          toast('Nada para desfazer', 'info');
+          return;
+        }
+        
+        this.redoStack.push({
+          r: s.r, c: s.c,
+          prev: this.puzzle[s.r][s.c],
+          prevNotes: new Set(this.valueNotes[`${s.r},${s.c}`] || [])
+        });
+        
+        this.puzzle[s.r][s.c] = s.prev;
+        
+        if (s.prevNotes && s.prevNotes.size > 0) {
+          this.valueNotes[`${s.r},${s.c}`] = new Set(s.prevNotes);
+        } else {
+          delete this.valueNotes[`${s.r},${s.c}`];
+        }
+        
+        this.render();
+      },
+
+      redo() {
+        const s = this.redoStack.pop();
+        if (!s) {
+          toast('Nada para refazer', 'info');
+          return;
+        }
+        
+        this.history.push({
+          r: s.r, c: s.c,
+          prev: this.puzzle[s.r][s.c],
+          prevNotes: new Set(this.valueNotes[`${s.r},${s.c}`] || [])
+        });
+        
+        this.puzzle[s.r][s.c] = s.prev;
+        
+        if (s.prevNotes && s.prevNotes.size > 0) {
+          this.valueNotes[`${s.r},${s.c}`] = new Set(s.prevNotes);
+        } else {
+          delete this.valueNotes[`${s.r},${s.c}`];
+        }
+        
+        this.render();
+      }
+    };
+
+    // ===== Mini Games =====
+    const Mini = {
+      start4x4(diff = 'easy') {
+        Game.size = 4;
+        Game.mode = 'classic'; // Changed to classic to use the same logic
+        Game.setDifficulty(diff);
+        Game.buildOptions();
+        Game.newGame({ size: 4 });
+        document.querySelector('.tab[data-tab="classic"]').classList.add('active');
+        document.querySelector('.tab[data-tab="mini"]').classList.remove('active');
+      }
+    };
+
+    // ===== UI Event Handlers =====
+    function initUI() {
+      // Tab Navigation
+      $$('#tabs .tab').forEach(t => {
+        t.onclick = () => {
+          $$('#tabs .tab').forEach(x => x.classList.remove('active'));
+          t.classList.add('active');
+          
+          Game.mode = t.dataset.tab;
+          Game.buildOptions();
+          
+          if (Game.mode === 'themes') Game.themeIcons = true;
+          if (Game.mode === 'classic' || Game.mode === 'daily') Game.themeIcons = false;
+          if (Game.mode === 'classic') Game.size = 9;
+          if (Game.mode !== 'stats') Game.newGame();
+          else Game.buildOptions();
+        };
+      });
+
+      // Game Controls
+      $('#btnHint').onclick = () => Game.hint();
+      $('#btnErase').onclick = () => Game.input(0);
+      $('#btnUndo').onclick = () => Game.undo();
+      $('#btnRedo').onclick = () => Game.redo();
+      $('#btnCheck').onclick = () => {
+        if (Game.checkWin()) {
+          toast('Parabéns! Jogo finalizado!', 'success');
+        } else {
+          toast('Continue jogando...', 'info');
+        }
+      };
+      $('#btnNew').onclick = () => Game.newGame();
+      
+      // Win Modal
+      $('#closeWinModal').onclick = () => $('#winModal').classList.remove('show');
+      $('#btnPlayAgain').onclick = () => {
+        $('#winModal').classList.remove('show');
+        Game.newGame();
+      };
+
+      // Toggle Options
+      $('#toggleNotes').onchange = (e) => {
+        Game.notesMode = e.target.checked;
+        Game.renderNumpad();
+      };
+      
+      $('#toggleConflicts').onchange = (e) => {
+        Game.showConflicts = e.target.checked;
+        Game.checkConflict();
+      };
+      
+      $('#toggleThemeIcons').onchange = (e) => {
+        Game.themeIcons = e.target.checked;
+        Game.render();
+      };
+
+      // Shop Modal
+      $('#btnShop').onclick = () => $('#shopModal').classList.add('show');
+      $('#closeShop').onclick = () => $('#shopModal').classList.remove('show');
+      
+      $('#buyPremium').onclick = () => {
+        store.setPremium();
+        $('#shopModal').classList.remove('show');
+      };
+      
+      $$('#shopModal [data-buy]').forEach(b => {
+        b.onclick = () => {
+          const id = b.dataset.buy;
+          
+          if (id === 'coins-200') {
+            store.addCoins(200);
+            toast('Pacote de moedas adquirido!', 'success');
+          }
+          
+          if (id === 'theme-animals') {
+            if (store.data.premium) {
+              store.data.inventory.themes.animals = true;
+              toast('Tema Animais desbloqueado (Premium)!', 'success');
+            } else if (store.spendCoins(150)) {
+              store.data.inventory.themes.animals = true;
+              toast('Tema Animais desbloqueado!', 'success');
+            }
+            store.save();
+          }
+          
+          if (id === 'theme-sports') {
+            if (store.data.premium) {
+              store.data.inventory.themes.sports = true;
+              toast('Tema Esportes desbloqueado (Premium)!', 'success');
+            } else if (store.spendCoins(150)) {
+              store.data.inventory.themes.sports = true;
+              toast('Tema Esportes desbloqueado!', 'success');
+            }
+            store.save();
+          }
+        };
+      });
+
+      // Settings Modal
+      $('#btnSettings').onclick = () => $('#settingsModal').classList.add('show');
+      $('#closeSettings').onclick = () => $('#settingsModal').classList.remove('show');
+      
+      $('#btnReset').onclick = () => {
+        if (confirm('Tem certeza que deseja limpar todos os dados? Esta ação não pode ser desfeita.')) {
+          localStorage.removeItem(store.key);
+          location.reload();
+        }
+      };
+
+      // Settings toggles
+      $('#optSounds').onchange = (e) => {
+        store.data.settings.sounds = e.target.checked;
+        store.save();
+      };
+      
+      $('#optVibration').onchange = (e) => {
+        store.data.settings.vib = e.target.checked;
+        store.save();
+      };
+      
+      $('#optLeftHand').onchange = (e) => {
+        store.data.settings.left = e.target.checked;
+        store.save();
+      };
+      
+      $('#optCloud').onchange = (e) => {
+        store.data.settings.cloud = e.target.checked;
+        store.save();
+      };
+
+      // Keyboard support
+      document.addEventListener('keydown', (e) => {
+        if (!Game.selected) return;
+        
+        const key = e.key;
+        if (key >= '1' && key <= '9') {
+          const num = parseInt(key);
+          if (num <= Game.size) {
+            Game.input(num);
+          }
+        } else if (key === 'Backspace' || key === 'Delete') {
+          Game.input(0);
+        } else if (key === 'n' || key === 'N') {
+          Game.notesMode = !Game.notesMode;
+          Game.renderNumpad();
+          $('#toggleNotes').checked = Game.notesMode;
+        }
+      });
+
+      // Arrow key navigation
+      document.addEventListener('keydown', (e) => {
+        if (!Game.selected) return;
+        
+        const [r, c] = Game.selected.split(',').map(Number);
+        let newR = r, newC = c;
+        
+        switch (e.key) {
+          case 'ArrowUp':
+            newR = Math.max(0, r - 1);
+            break;
+          case 'ArrowDown':
+            newR = Math.min(Game.size - 1, r + 1);
+            break;
+          case 'ArrowLeft':
+            newC = Math.max(0, c - 1);
+            break;
+          case 'ArrowRight':
+            newC = Math.min(Game.size - 1, c + 1);
+            break;
+          default:
+            return;
+        }
+        
+        if (newR !== r || newC !== c) {
+          e.preventDefault();
+          Game.select(newR, newC);
+        }
+      });
+
+      // Click outside modal to close
+      ['#shopModal', '#settingsModal', '#winModal'].forEach(modalId => {
+        $(modalId).onclick = (e) => {
+          if (e.target === $(modalId)) {
+            $(modalId).classList.remove('show');
+          }
+        };
+      });
+
+      // Load settings into UI
+      $('#optSounds').checked = store.data.settings.sounds;
+      $('#optVibration').checked = store.data.settings.vib;
+      $('#optLeftHand').checked = store.data.settings.left;
+      $('#optCloud').checked = store.data.settings.cloud;
+    }
+    
+    // ===== Application Initialization =====
+    function initApp() {
+      store.load();
+      initUI();
+      Game.buildOptions();
+      Game.newGame();
+      
+      if (!localStorage.getItem('sudoku_welcomed')) {
+        setTimeout(() => {
+          toast('Bem-vindo! Use as setas para navegar e números para jogar.', 'info');
+          localStorage.setItem('sudoku_welcomed', 'true');
+        }, 1000);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+
+    window.Game = Game;
+    window.store = store;
+    window.Mini = Mini;
+  </script>
+</body>
+</html>
